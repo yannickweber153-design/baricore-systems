@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/i18n/context";
+import { useCart } from "@/shop/cart/context";
 import type { Locale } from "@/i18n/types";
 
 // ── Types ──────────────────────────────────────────────────────
 type Lang = "DE" | "EN";
 
-// Static hrefs — labels come from t()
-const NAV_ITEMS = [
+// Anchor links (same page, scroll to section)
+const ANCHOR_ITEMS = [
   { key: "nav.system", href: "#system" },
   { key: "nav.inside", href: "#inside" },
   { key: "nav.kits",   href: "#kits"   },
@@ -67,28 +70,72 @@ function SegmentedLang({
   );
 }
 
+// ── Cart icon ──────────────────────────────────────────────────
+function CartIcon() {
+  const { cart, isHydrated, openDrawer } = useCart();
+  const count = isHydrated ? cart.totalQuantity : 0;
+
+  return (
+    <button
+      type="button"
+      aria-label="Open cart"
+      onClick={openDrawer}
+      className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_0_rgba(0,0,0,0.04)] hover:bg-neutral-50 transition-colors duration-150"
+    >
+      {/* Bag icon */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+      {count > 0 && (
+        <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#4a2f24] text-[9px] font-semibold text-white leading-none">
+          {count > 9 ? "9+" : count}
+        </span>
+      )}
+    </button>
+  );
+}
+
 // ── Navbar ─────────────────────────────────────────────────────
 export function Navbar() {
   const { locale, setLocale, t } = useI18n();
+  const pathname = usePathname();
   const [scrolled,      setScrolled]      = useState(false);
   const [mobileOpen,    setMobileOpen]    = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const reduced = useReducedMotion();
 
-  // Derive display value and handler from context
-  const langValue: Lang = locale === "en" ? "EN" : "DE";
-  const handleLangChange = (l: Lang) =>
-    setLocale(l.toLowerCase() as Locale);
+  const langValue: Lang  = locale === "en" ? "EN" : "DE";
+  const handleLangChange = (l: Lang) => setLocale(l.toLowerCase() as Locale);
 
-  // Build translated nav links
-  const links = NAV_ITEMS.map(({ key, href }) => ({ label: t(key), href }));
+  const isOnHome  = pathname === "/";
+  const isOnShop  = pathname.startsWith("/shop");
+
+  // Anchor links resolved with t()
+  const anchorLinks = ANCHOR_ITEMS.map(({ key, href }) => ({
+    label: t(key),
+    href,
+  }));
 
   // ── Scroll: shrink + active-section detection ──────────────
   useEffect(() => {
+    if (!isOnHome) return;
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
       let current = "";
-      for (const { href } of NAV_ITEMS) {
+      for (const { href } of ANCHOR_ITEMS) {
         const el = document.getElementById(href.slice(1));
         if (el && el.getBoundingClientRect().top <= 120) current = href.slice(1);
       }
@@ -96,11 +143,17 @@ export function Navbar() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isOnHome]);
+
+  useEffect(() => {
+    if (!isOnHome) setScrolled(true);
+  }, [isOnHome]);
 
   // ── Close mobile menu on viewport ≥ md ────────────────────
   useEffect(() => {
-    const onResize = () => { if (window.innerWidth >= 768) setMobileOpen(false); };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileOpen(false);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -111,7 +164,6 @@ export function Navbar() {
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
 
-  // Transition class (respects prefers-reduced-motion)
   const T = reduced ? "" : `transition-all duration-[280ms] ease-[${EASING}]`;
 
   return (
@@ -123,7 +175,9 @@ export function Navbar() {
         className={[
           "fixed inset-0 z-20 bg-black/20 backdrop-blur-sm md:hidden",
           reduced ? "" : "transition-opacity duration-300",
-          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+          mobileOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none",
         ].join(" ")}
       />
 
@@ -131,7 +185,7 @@ export function Navbar() {
         className={[
           "sticky top-0 z-30",
           T,
-          (scrolled || mobileOpen)
+          scrolled || mobileOpen
             ? "bg-[#fbfbf9]/92 backdrop-blur-xl border-b border-neutral-200/60 shadow-[0_4px_24px_rgba(0,0,0,0.06)]"
             : "bg-transparent border-b border-transparent",
         ].join(" ")}
@@ -145,8 +199,8 @@ export function Navbar() {
           ].join(" ")}
         >
           {/* Brand lockup */}
-          <a
-            href="#"
+          <Link
+            href="/"
             className="flex items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#4a2f24]/40"
           >
             <svg
@@ -157,11 +211,18 @@ export function Navbar() {
               aria-hidden="true"
               className="shrink-0"
             >
-              {/* Outer arc — gap at 11:30 → 1:30 o'clock */}
-              <path d="M 78 22 A 40 40 0 1 1 40 11" stroke="#4a2f24" strokeWidth="6.5" strokeLinecap="round" />
-              {/* Inner arc — same gap */}
-              <path d="M 70 30 A 28 28 0 1 1 43 23" stroke="#4a2f24" strokeWidth="6.5" strokeLinecap="round" />
-              {/* Dot at 1:30 o'clock */}
+              <path
+                d="M 78 22 A 40 40 0 1 1 40 11"
+                stroke="#4a2f24"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 70 30 A 28 28 0 1 1 43 23"
+                stroke="#4a2f24"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
               <circle cx="78" cy="22" r="5" fill="#4a2f24" />
             </svg>
             <div className="leading-tight">
@@ -173,17 +234,18 @@ export function Navbar() {
                 {t("nav.tagline")}
               </div>
             </div>
-          </a>
+          </Link>
 
           {/* Center nav — desktop only */}
           <nav className="hidden md:flex items-center" aria-label="Primary">
-            {links.map(({ label, href }) => {
-              const id = href.slice(1);
-              const isActive = activeSection === id;
+            {/* Anchor links (home page sections) */}
+            {anchorLinks.map(({ label, href }) => {
+              const id       = href.slice(1);
+              const isActive = isOnHome && activeSection === id;
               return (
                 <a
                   key={href}
-                  href={href}
+                  href={isOnHome ? href : `/${href}`}
                   aria-current={isActive ? "page" : undefined}
                   className={[
                     "nav-link relative px-3.5 py-1.5 text-sm rounded-lg",
@@ -197,10 +259,25 @@ export function Navbar() {
                 </a>
               );
             })}
+
+            {/* Shop page link */}
+            <Link
+              href="/shop"
+              aria-current={isOnShop ? "page" : undefined}
+              className={[
+                "nav-link relative px-3.5 py-1.5 text-sm rounded-lg",
+                reduced ? "" : "transition-colors duration-150",
+                isOnShop
+                  ? "nav-link-active text-neutral-900 font-medium"
+                  : "text-neutral-500 hover:text-neutral-800",
+              ].join(" ")}
+            >
+              {t("nav.shop")}
+            </Link>
           </nav>
 
-          {/* Right: language + CTA + hamburger */}
-          <div className="flex items-center gap-3">
+          {/* Right: language + cart + CTA + hamburger */}
+          <div className="flex items-center gap-2">
             <div className="hidden sm:block">
               <SegmentedLang
                 value={langValue}
@@ -208,6 +285,8 @@ export function Navbar() {
                 reduced={reduced}
               />
             </div>
+
+            <CartIcon />
 
             <button
               type="button"
@@ -225,7 +304,6 @@ export function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               className="md:hidden flex h-9 w-9 flex-col items-center justify-center gap-[5.5px] rounded-xl border border-neutral-200 bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]"
             >
-              {/* Bar 1 */}
               <span
                 style={{
                   display: "block",
@@ -237,7 +315,6 @@ export function Navbar() {
                   transform: mobileOpen ? "translateY(7px) rotate(45deg)" : "none",
                 }}
               />
-              {/* Bar 2 */}
               <span
                 style={{
                   display: "block",
@@ -249,7 +326,6 @@ export function Navbar() {
                   opacity: mobileOpen ? 0 : 1,
                 }}
               />
-              {/* Bar 3 */}
               <span
                 style={{
                   display: "block",
@@ -258,7 +334,9 @@ export function Navbar() {
                   borderRadius: 2,
                   background: "#171717",
                   transition: reduced ? "none" : `transform 250ms ${EASING}`,
-                  transform: mobileOpen ? "translateY(-7px) rotate(-45deg)" : "none",
+                  transform: mobileOpen
+                    ? "translateY(-7px) rotate(-45deg)"
+                    : "none",
                 }}
               />
             </button>
@@ -274,24 +352,40 @@ export function Navbar() {
             reduced
               ? ""
               : `transition-[max-height,opacity] duration-300 ease-[${EASING}]`,
-            mobileOpen ? "max-h-[420px] opacity-100" : "max-h-0 opacity-0",
+            mobileOpen ? "max-h-[480px] opacity-100" : "max-h-0 opacity-0",
           ].join(" ")}
         >
           <div className="border-t border-neutral-200/60 px-6 py-2">
-            {links.map(({ label, href }, i) => (
+            {anchorLinks.map(({ label, href }, i) => (
               <a
                 key={href}
-                href={href}
+                href={isOnHome ? href : `/${href}`}
                 onClick={() => setMobileOpen(false)}
                 className={[
                   "flex items-center py-3.5 text-sm text-neutral-600 hover:text-neutral-900",
                   reduced ? "" : "transition-colors duration-150",
-                  i < links.length - 1 ? "border-b border-neutral-100" : "",
+                  i < anchorLinks.length - 1
+                    ? "border-b border-neutral-100"
+                    : "",
                 ].join(" ")}
               >
                 {label}
               </a>
             ))}
+
+            {/* Shop link in mobile menu */}
+            <Link
+              href="/shop"
+              onClick={() => setMobileOpen(false)}
+              className={[
+                "flex items-center py-3.5 text-sm hover:text-neutral-900",
+                "border-b border-neutral-100",
+                reduced ? "" : "transition-colors duration-150",
+                isOnShop ? "text-neutral-900 font-medium" : "text-neutral-600",
+              ].join(" ")}
+            >
+              {t("nav.shop")}
+            </Link>
 
             <div className="flex items-center justify-between py-4">
               <SegmentedLang

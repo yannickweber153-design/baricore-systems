@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { I18nProvider } from "@/i18n/context";
+import { CartProvider } from "@/shop/cart/context";
+import { CartDrawer } from "@/components/CartDrawer";
 import type { Locale } from "@/i18n/types";
 import "./globals.css";
 
@@ -35,7 +37,12 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <I18nProvider initialLocale={locale}>{children}</I18nProvider>
+        <I18nProvider initialLocale={locale}>
+          <CartProvider>
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </I18nProvider>
       </body>
     </html>
   );
