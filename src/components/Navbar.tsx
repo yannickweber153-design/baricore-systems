@@ -1,15 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/context";
+import type { Locale } from "@/i18n/types";
 
 // ── Types ──────────────────────────────────────────────────────
 type Lang = "DE" | "EN";
 
-const LINKS = [
-  { label: "System",      href: "#system" },
-  { label: "Innenleben",  href: "#inside" },
-  { label: "Kits",        href: "#kits"   },
-  { label: "B2B",         href: "#b2b"    },
+// Static hrefs — labels come from t()
+const NAV_ITEMS = [
+  { key: "nav.system", href: "#system" },
+  { key: "nav.inside", href: "#inside" },
+  { key: "nav.kits",   href: "#kits"   },
+  { key: "nav.b2b",    href: "#b2b"    },
 ] as const;
 
 const EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -66,18 +69,26 @@ function SegmentedLang({
 
 // ── Navbar ─────────────────────────────────────────────────────
 export function Navbar() {
+  const { locale, setLocale, t } = useI18n();
   const [scrolled,      setScrolled]      = useState(false);
-  const [lang,          setLang]          = useState<Lang>("DE");
   const [mobileOpen,    setMobileOpen]    = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const reduced = useReducedMotion();
+
+  // Derive display value and handler from context
+  const langValue: Lang = locale === "en" ? "EN" : "DE";
+  const handleLangChange = (l: Lang) =>
+    setLocale(l.toLowerCase() as Locale);
+
+  // Build translated nav links
+  const links = NAV_ITEMS.map(({ key, href }) => ({ label: t(key), href }));
 
   // ── Scroll: shrink + active-section detection ──────────────
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
       let current = "";
-      for (const { href } of LINKS) {
+      for (const { href } of NAV_ITEMS) {
         const el = document.getElementById(href.slice(1));
         if (el && el.getBoundingClientRect().top <= 120) current = href.slice(1);
       }
@@ -159,19 +170,19 @@ export function Navbar() {
                 <span className="font-normal text-neutral-400">Systems</span>
               </div>
               <div className="mt-0.5 text-[10px] tracking-wide text-neutral-400">
-                Wartung · Zubehör · Teile
+                {t("nav.tagline")}
               </div>
             </div>
           </a>
 
           {/* Center nav — desktop only */}
           <nav className="hidden md:flex items-center" aria-label="Primary">
-            {LINKS.map(({ label, href }) => {
+            {links.map(({ label, href }) => {
               const id = href.slice(1);
               const isActive = activeSection === id;
               return (
                 <a
-                  key={label}
+                  key={href}
                   href={href}
                   aria-current={isActive ? "page" : undefined}
                   className={[
@@ -191,14 +202,18 @@ export function Navbar() {
           {/* Right: language + CTA + hamburger */}
           <div className="flex items-center gap-3">
             <div className="hidden sm:block">
-              <SegmentedLang value={lang} onChange={setLang} reduced={reduced} />
+              <SegmentedLang
+                value={langValue}
+                onChange={handleLangChange}
+                reduced={reduced}
+              />
             </div>
 
             <button
               type="button"
               className="btn-accent hidden md:inline-flex items-center rounded-full bg-[#4a2f24] px-5 py-2 text-sm text-white shadow-[0_2px_12px_rgba(74,47,36,0.22)]"
             >
-              Zur Warteliste
+              {t("nav.cta")}
             </button>
 
             {/* Hamburger */}
@@ -263,15 +278,15 @@ export function Navbar() {
           ].join(" ")}
         >
           <div className="border-t border-neutral-200/60 px-6 py-2">
-            {LINKS.map(({ label, href }, i) => (
+            {links.map(({ label, href }, i) => (
               <a
-                key={label}
+                key={href}
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={[
                   "flex items-center py-3.5 text-sm text-neutral-600 hover:text-neutral-900",
                   reduced ? "" : "transition-colors duration-150",
-                  i < LINKS.length - 1 ? "border-b border-neutral-100" : "",
+                  i < links.length - 1 ? "border-b border-neutral-100" : "",
                 ].join(" ")}
               >
                 {label}
@@ -279,12 +294,16 @@ export function Navbar() {
             ))}
 
             <div className="flex items-center justify-between py-4">
-              <SegmentedLang value={lang} onChange={setLang} reduced={reduced} />
+              <SegmentedLang
+                value={langValue}
+                onChange={handleLangChange}
+                reduced={reduced}
+              />
               <button
                 type="button"
                 className="btn-accent inline-flex items-center rounded-full bg-[#4a2f24] px-4 py-2 text-sm text-white shadow-[0_2px_12px_rgba(74,47,36,0.22)]"
               >
-                Zur Warteliste
+                {t("nav.cta")}
               </button>
             </div>
           </div>

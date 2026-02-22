@@ -1,19 +1,25 @@
+"use client";
+
 import React from "react";
-
-const NAV_LINKS = [
-  { label: "System",     href: "#system" },
-  { label: "Innenleben", href: "#inside" },
-  { label: "Kits",       href: "#kits"   },
-  { label: "B2B",        href: "#b2b"    },
-];
-
-const LEGAL_LINKS = [
-  { label: "Impressum",   href: "/impressum"   },
-  { label: "Datenschutz", href: "/datenschutz" },
-  { label: "Kontakt",     href: "/kontakt"     },
-];
+import { useI18n } from "@/i18n/context";
 
 export function Footer() {
+  const { t } = useI18n();
+  const year = new Date().getFullYear();
+
+  const navLinks = [
+    { label: t("nav.system"), href: "#system" },
+    { label: t("nav.inside"), href: "#inside" },
+    { label: t("nav.kits"),   href: "#kits"   },
+    { label: t("nav.b2b"),    href: "#b2b"    },
+  ];
+
+  const legalLinks = [
+    { label: t("footer.impressum"),   href: "/impressum"   },
+    { label: t("footer.datenschutz"), href: "/datenschutz" },
+    { label: t("footer.kontakt"),     href: "/kontakt"     },
+  ];
+
   return (
     <footer className="border-t border-neutral-200/70 bg-[#fbfbf9]">
       <div className="mx-auto max-w-6xl px-6 md:px-10 lg:px-14">
@@ -45,18 +51,18 @@ export function Footer() {
               </span>
             </a>
             <p className="text-xs leading-relaxed text-neutral-400 max-w-[220px]">
-              Präzisionspflege für Edelstahl-Espressomaschinen.
+              {t("footer.tagline")}
             </p>
           </div>
 
           {/* Center — navigation */}
           <nav aria-label="Footer Navigation">
             <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-400">
-              Navigation
+              {t("footer.navLabel")}
             </p>
             <ul className="flex flex-col gap-2.5">
-              {NAV_LINKS.map(({ label, href }) => (
-                <li key={label}>
+              {navLinks.map(({ label, href }) => (
+                <li key={href}>
                   <a
                     href={href}
                     className="text-xs text-neutral-500 transition-colors duration-150 hover:text-neutral-900"
@@ -69,13 +75,13 @@ export function Footer() {
           </nav>
 
           {/* Right — legal */}
-          <nav aria-label="Rechtliches">
+          <nav aria-label={t("footer.legalLabel")}>
             <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-400">
-              Rechtliches
+              {t("footer.legalLabel")}
             </p>
             <ul className="flex flex-col gap-2.5">
-              {LEGAL_LINKS.map(({ label, href }) => (
-                <li key={label}>
+              {legalLinks.map(({ label, href }) => (
+                <li key={href}>
                   <a
                     href={href}
                     className="text-xs text-neutral-500 transition-colors duration-150 hover:text-neutral-900"
@@ -91,10 +97,10 @@ export function Footer() {
         {/* ── Bottom row ──────────────────────────────────────── */}
         <div className="flex flex-col gap-1.5 border-t border-neutral-200/60 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[11px] text-neutral-400">
-            © {new Date().getFullYear()} Baricore Systems — Alle Rechte vorbehalten
+            © {year} Baricore Systems — {t("footer.copyright")}
           </p>
           <p className="text-[11px] text-neutral-300 tracking-wide">
-            Designed in Germany
+            {t("footer.designed")}
           </p>
         </div>
 

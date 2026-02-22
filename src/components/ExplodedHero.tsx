@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ── Constants ──────────────────────────────────────────────────
 const EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -40,6 +40,11 @@ export interface ExplodedHeroProps {
   maxHeight?: number;
   /** Override the default annotation set */
   annotations?: Annotation[];
+  /**
+   * Override only the label strings, preserving all positional data.
+   * Must match the length of the annotations array (default: 4).
+   */
+  annotationLabels?: string[];
 }
 
 // ── Default annotations ────────────────────────────────────────
@@ -97,22 +102,35 @@ export function ExplodedHero({
   alt,
   maxHeight = 680,
   annotations = DEFAULT_ANNOTATIONS,
+  annotationLabels,
 }: ExplodedHeroProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused]       = useState(false);
   const reduced                   = useReducedMotion();
   const intervalRef               = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Overlay translated labels if provided, preserving all positional data
+  const resolvedAnnotations = useMemo(
+    () =>
+      annotationLabels
+        ? annotations.map((ann, i) => ({
+            ...ann,
+            label: annotationLabels[i] ?? ann.label,
+          }))
+        : annotations,
+    [annotations, annotationLabels]
+  );
+
   // ── Auto-cycle ─────────────────────────────────────────────
   useEffect(() => {
     if (paused || reduced) return;
     intervalRef.current = setInterval(() => {
-      setActiveIdx((i) => (i + 1) % annotations.length);
+      setActiveIdx((i) => (i + 1) % resolvedAnnotations.length);
     }, CYCLE_MS);
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [paused, reduced, annotations.length]);
+  }, [paused, reduced, resolvedAnnotations.length]);
 
   // ── Hover handlers ─────────────────────────────────────────
   const onContainerEnter = useCallback(() => setPaused(true),  []);
@@ -144,7 +162,7 @@ export function ExplodedHero({
           The gradient center is tuned to the part's approximate position.
           Reduced motion: all shown at once, no transition.
         */}
-        {annotations.map((ann, i) => {
+        {resolvedAnnotations.map((ann, i) => {
           const active = reduced || i === activeIdx;
           return (
             <div
@@ -183,7 +201,7 @@ export function ExplodedHero({
           aria-hidden="true"
           style={{ overflow: "visible" }}
         >
-          {annotations.map((ann, i) => {
+          {resolvedAnnotations.map((ann, i) => {
             const active = reduced || i === activeIdx;
             // Shift line 2 units below label center so it doesn't cross the text
             const ly = ann.labelY + 2;
@@ -228,7 +246,7 @@ export function ExplodedHero({
           annotation becomes newly active, which restarts the fadeUp CSS
           animation (blur → sharp, translateY → 0). No extra state needed.
         */}
-        {annotations.map((ann, i) => {
+        {resolvedAnnotations.map((ann, i) => {
           const active = i === activeIdx;
           return (
             <div

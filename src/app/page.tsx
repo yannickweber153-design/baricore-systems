@@ -6,6 +6,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ExplodedHero } from "@/components/ExplodedHero";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useI18n } from "@/i18n/context";
 
 // ── Constants ──────────────────────────────────────────────────
 const EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -138,6 +139,8 @@ function Card({
 
 // ── Page ───────────────────────────────────────────────────────
 export default function Page() {
+  const { t } = useI18n();
+
   const brand = useMemo(
     () => ({
       name: "BARICORE",
@@ -270,6 +273,14 @@ export default function Page() {
       ? { animation: `fadeUp 0.65s ${EASING} both`, animationDelay: `${delayMs}ms` }
       : { opacity: 0 };
 
+  // ── Translated annotation labels for ExplodedHero ─────────────
+  const machineLabels = [
+    t("machine.boiler"),
+    t("machine.groupHead"),
+    t("machine.pump"),
+    t("machine.frame"),
+  ];
+
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-neutral-900 [overflow-x:clip]">
       {/* Scroll progress bar */}
@@ -341,8 +352,9 @@ export default function Page() {
             >
               <ExplodedHero
                 src="/images/exploded-machine.png"
-                alt="Exploded espresso machine"
+                alt={t("hero.machineAlt")}
                 maxHeight={920}
+                annotationLabels={machineLabels}
               />
             </div>
           </div>
@@ -364,10 +376,11 @@ export default function Page() {
           <div className="w-full max-w-[540px]">
 
             <div style={heroEl(0)} className="flex flex-wrap gap-2">
-              <Pill>Home Baristas</Pill>
-              <Pill>Mid-Premium Maschinen</Pill>
+              <Pill>{t("hero.pill1")}</Pill>
+              <Pill>{t("hero.pill2")}</Pill>
               <Pill>
-                <span className={brand.accent}>Edelstahl</span>-Pflege
+                <span className={brand.accent}>{t("hero.pill3Accent")}</span>
+                {t("hero.pill3Rest")}
               </Pill>
             </div>
 
@@ -375,19 +388,18 @@ export default function Page() {
               className="mt-5 text-4xl md:text-[3.1rem] font-semibold tracking-tight leading-[1.05]"
               style={heroEl(160)}
             >
-              Präzisionswartung —{" "}
+              {t("hero.headingPre")}
               <span className={cx("hero-underline", brand.accent)}>
-                entwickelt
-              </span>{" "}
-              für maximale Leistung.
+                {t("hero.headingAccent")}
+              </span>
+              {t("hero.headingPost")}
             </h1>
 
             <p
               className="mt-4 text-base md:text-[1.05rem] leading-relaxed text-neutral-500 max-w-lg"
               style={heroEl(300)}
             >
-              Reinigungs- und Wartungsprodukte für Edelstahl-Espressomaschinen — entwickelt zum
-              Schutz von Extraktionsstabilität, Druckkonsistenz und Langlebigkeit.
+              {t("hero.sub")}
             </p>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3" style={heroEl(440)}>
@@ -397,13 +409,13 @@ export default function Page() {
                   brand.accentBg
                 )}
               >
-                System entdecken
+                {t("hero.ctaPrimary")}
               </button>
               <a
                 href="#kits"
                 className="btn-ghost inline-flex items-center justify-center rounded-2xl border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-800"
               >
-                Kits ansehen
+                {t("hero.ctaSecondary")}
               </a>
             </div>
 
@@ -412,21 +424,27 @@ export default function Page() {
               style={heroEl(560)}
             >
               <div className="pr-5">
-                <div className="text-sm font-semibold text-neutral-900 tracking-tight">3-stufig</div>
+                <div className="text-sm font-semibold text-neutral-900 tracking-tight">
+                  {t("hero.stat1Value")}
+                </div>
                 <div className="mt-0.5 text-[11px] leading-tight text-neutral-400">
-                  Täglich · Wöchentlich · Monatlich
+                  {t("hero.stat1Label")}
                 </div>
               </div>
               <div className="px-5">
-                <div className="text-sm font-semibold text-neutral-900 tracking-tight">50+</div>
+                <div className="text-sm font-semibold text-neutral-900 tracking-tight">
+                  {t("hero.stat2Value")}
+                </div>
                 <div className="mt-0.5 text-[11px] leading-tight text-neutral-400">
-                  Kompatible Maschinen
+                  {t("hero.stat2Label")}
                 </div>
               </div>
               <div className="pl-5">
-                <div className="text-sm font-semibold text-neutral-900 tracking-tight">Rückstandsfrei</div>
+                <div className="text-sm font-semibold text-neutral-900 tracking-tight">
+                  {t("hero.stat3Value")}
+                </div>
                 <div className="mt-0.5 text-[11px] leading-tight text-neutral-400">
-                  NSF-konforme Formel
+                  {t("hero.stat3Label")}
                 </div>
               </div>
             </div>
@@ -436,8 +454,9 @@ export default function Page() {
           <div className="md:hidden mt-10">
             <ExplodedHero
               src="/images/exploded-machine.png"
-              alt="Espresso machine"
+              alt={t("hero.machineAltMobile")}
               maxHeight={440}
+              annotationLabels={machineLabels}
             />
           </div>
         </div>
@@ -448,29 +467,29 @@ export default function Page() {
       <SectionSeparator />
       <div className="pt-28 pb-14 md:pt-32 md:pb-20" id="system">
         <Section
-          kicker="DAS SYSTEM"
-          title="Eine saubere Routine — entwickelt für Konsistenz."
-          body="Leistung sinkt leise: Öle, Kalk, alte Filter, verschlissene Dichtungen. Wir bündeln ein einfaches System für tägliche, wöchentliche und monatliche Pflege — mit der Klarheit, die dein Setup verdient."
+          kicker={t("system.kicker")}
+          title={t("system.title")}
+          body={t("system.body")}
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Reveal from="auto" delay={0}>
               <Card
-                title="Täglich / Workflow"
-                body="Schnelle Spülung und gezielte Werkzeuge, die den Geschmack ohne Aufwand stabil halten."
+                title={t("system.daily.title")}
+                body={t("system.daily.body")}
                 icon={<span className={cx("text-sm font-semibold", brand.accent)}>T</span>}
               />
             </Reveal>
             <Reveal from="auto" delay={90} invert>
               <Card
-                title="Wöchentlich / Tiefenreinigung"
-                body="Reinigungstabs und Bürstensets, die Öle entfernen, ohne Oberflächen zu beschädigen."
+                title={t("system.weekly.title")}
+                body={t("system.weekly.body")}
                 icon={<span className={cx("text-sm font-semibold", brand.accent)}>W</span>}
               />
             </Reveal>
             <Reveal from="auto" delay={180}>
               <Card
-                title="Monatlich / Schutz"
-                body="Entkalkung und Filterstrategie zum Schutz der Innentechnik und Temperaturstabilität."
+                title={t("system.monthly.title")}
+                body={t("system.monthly.body")}
                 icon={<span className={cx("text-sm font-semibold", brand.accent)}>M</span>}
               />
             </Reveal>
@@ -483,35 +502,35 @@ export default function Page() {
       <SectionSeparator />
       <div className="py-14 md:py-20" id="inside">
         <Section
-          kicker="EINBLICK IN DIE MASCHINE"
-          title="Jedes Bauteil belohnt regelmäßige Pflege."
-          body="Wir übersetzen die Maschine in eine einfache Checkliste: Durchfluss schützen, Wärme schützen, Wasser schützen. Für Home-Baristas, denen Extraktionskonsistenz wichtig ist."
+          kicker={t("inside.kicker")}
+          title={t("inside.title")}
+          body={t("inside.body")}
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             <Reveal from="auto" delay={0} className="md:col-span-6">
               <div className="card-interactive h-full rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                <div className="text-sm font-semibold">Brühgruppe</div>
+                <div className="text-sm font-semibold">{t("inside.brewGroup.title")}</div>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Ölansammlungen beeinträchtigen die Durchflusskonsistenz. Regelmäßige Reinigung erhält die Extraktionspräzision.
+                  {t("inside.brewGroup.body")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Pill>Rückspültabs</Pill>
-                  <Pill>Bürstenset</Pill>
-                  <Pill>Duschsieb</Pill>
+                  <Pill>{t("inside.brewGroup.pill1")}</Pill>
+                  <Pill>{t("inside.brewGroup.pill2")}</Pill>
+                  <Pill>{t("inside.brewGroup.pill3")}</Pill>
                 </div>
               </div>
             </Reveal>
 
             <Reveal from="auto" delay={90} className="md:col-span-6">
               <div className="card-interactive h-full rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                <div className="text-sm font-semibold">Kesselsystem</div>
+                <div className="text-sm font-semibold">{t("inside.boiler.title")}</div>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Kalk reduziert die Wärmeeffizienz und beschädigt Bauteile. Regelmäßiges Entkalken sichert die Langlebigkeit.
+                  {t("inside.boiler.body")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Pill>Entkalker</Pill>
-                  <Pill>Intervalle</Pill>
-                  <Pill>Wasserhärte</Pill>
+                  <Pill>{t("inside.boiler.pill1")}</Pill>
+                  <Pill>{t("inside.boiler.pill2")}</Pill>
+                  <Pill>{t("inside.boiler.pill3")}</Pill>
                 </div>
               </div>
             </Reveal>
@@ -520,26 +539,27 @@ export default function Page() {
               <div className="card-interactive rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                   <div className="md:col-span-7">
-                    <div className="text-sm font-semibold">Wasserfiltration</div>
+                    <div className="text-sm font-semibold">{t("inside.water.title")}</div>
                     <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                      Stabile Wasserchemie ist der versteckte Hebel: Geschmacksstabilität,
-                      Kalkvermeidung und gleichmäßiger Druck.
+                      {t("inside.water.body")}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Pill>Filter</Pill>
-                      <Pill>Kartuschen</Pill>
-                      <Pill>Teststreifen</Pill>
+                      <Pill>{t("inside.water.pill1")}</Pill>
+                      <Pill>{t("inside.water.pill2")}</Pill>
+                      <Pill>{t("inside.water.pill3")}</Pill>
                     </div>
                   </div>
                   <div className="md:col-span-5">
                     <Reveal from="auto" invert delay={120}>
                       <div className={cx("rounded-2xl border border-neutral-200 p-4", brand.accentSoft)}>
                         <div className="text-xs tracking-[0.22em] uppercase text-neutral-500">
-                          Geführte Routine
+                          {t("inside.routine.kicker")}
                         </div>
-                        <div className="mt-2 text-sm font-semibold">Wir sagen dir, was zu tun ist — und wann.</div>
+                        <div className="mt-2 text-sm font-semibold">
+                          {t("inside.routine.title")}
+                        </div>
                         <div className="mt-1 text-sm text-neutral-600">
-                          Ein einfacher Plan, abgestimmt auf deine Maschine und Nutzung.
+                          {t("inside.routine.body")}
                         </div>
                       </div>
                     </Reveal>
@@ -555,19 +575,20 @@ export default function Page() {
       <SectionSeparator />
       <div className="py-14 md:py-20" id="kits">
         <Section
-          kicker="PRODUKTLINIE"
-          title="Wartungskits, die premium aussehen — und so performen."
-          body="Minimale Verpackung, Espresso-braune Akzente, Edelstahl-Fotografie. Für Baristas, denen Extraktion, Sauberkeit und Langlebigkeit wichtig sind."
+          kicker={t("kits.kicker")}
+          title={t("kits.title")}
+          body={t("kits.body")}
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             <div className="card-interactive md:col-span-7 rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs tracking-[0.22em] uppercase text-neutral-400">Kern</div>
-                  <div className="mt-2 text-lg font-semibold">Pflege-Grundausstattung</div>
+                  <div className="text-xs tracking-[0.22em] uppercase text-neutral-400">
+                    {t("kits.core.badge")}
+                  </div>
+                  <div className="mt-2 text-lg font-semibold">{t("kits.core.title")}</div>
                   <p className="mt-2 text-sm text-neutral-600 max-w-lg">
-                    Tabs, Entkalker, Filter — zu einer Routine zusammengestellt, die die Leistung
-                    stabil und die Maschine geschützt hält.
+                    {t("kits.core.body")}
                   </p>
                 </div>
                 <div className={cx("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", brand.accentSoft)}>
@@ -576,12 +597,12 @@ export default function Page() {
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {[
-                  { label: "Reinigungstabs", sub: "Ölentfernung" },
-                  { label: "Entkalker", sub: "Kalkkontrolle" },
-                  { label: "Wasserfilter", sub: "Geschmacksstabilität" },
-                ].map(({ label, sub }) => (
-                  <div key={label} className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                {([
+                  { id: "tabs",     label: t("kits.core.item1Label"), sub: t("kits.core.item1Sub") },
+                  { id: "descaler", label: t("kits.core.item2Label"), sub: t("kits.core.item2Sub") },
+                  { id: "filter",   label: t("kits.core.item3Label"), sub: t("kits.core.item3Sub") },
+                ]).map(({ id, label, sub }) => (
+                  <div key={id} className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
                     <div className="text-xs text-neutral-400">{label}</div>
                     <div className="mt-2 text-sm font-semibold">{sub}</div>
                   </div>
@@ -590,17 +611,18 @@ export default function Page() {
             </div>
 
             <div className="card-interactive md:col-span-5 rounded-3xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <div className="text-xs tracking-[0.22em] uppercase text-neutral-400">Abo</div>
-              <div className="mt-2 text-lg font-semibold">Nie ausgehen lassen</div>
+              <div className="text-xs tracking-[0.22em] uppercase text-neutral-400">
+                {t("kits.subscription.badge")}
+              </div>
+              <div className="mt-2 text-lg font-semibold">{t("kits.subscription.title")}</div>
               <p className="mt-2 text-sm text-neutral-600">
-                Nachfüllzyklen abgestimmt auf den Verbrauch. Erinnerungen, Nachfüllungen und
-                sauberer Workflow — automatisch.
+                {t("kits.subscription.body")}
               </p>
 
               <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-                <div className="text-sm font-semibold">Pflegeplan (Vorstart)</div>
+                <div className="text-sm font-semibold">{t("kits.subscription.planTitle")}</div>
                 <div className="mt-1 text-xs text-neutral-400">
-                  Tabs • Filter • Entkalken • Ersatzteile mit Priorität
+                  {t("kits.subscription.planSub")}
                 </div>
                 <button
                   className={cx(
@@ -608,7 +630,7 @@ export default function Page() {
                     brand.accentBg
                   )}
                 >
-                  Frühen Zugang sichern
+                  {t("kits.subscription.cta")}
                 </button>
               </div>
             </div>
@@ -620,13 +642,13 @@ export default function Page() {
       <SectionSeparator />
       <div className="py-14 md:py-20" id="b2b">
         <Section
-          kicker="B2B"
-          title="Bürokaffee-Setups — professionell gewartet."
-          body="Geplante Wartungskits, Erinnerungen und Verbrauchsverwaltung für Büros und kleine Studios. Konstant guter Kaffee ohne Ausfallzeiten."
+          kicker={t("b2b.kicker")}
+          title={t("b2b.title")}
+          body={t("b2b.body")}
         >
           <div className="flex flex-col sm:flex-row gap-3">
             <button className="btn-ghost rounded-2xl border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-800">
-              B2B-Info anfragen
+              {t("b2b.ctaInfo")}
             </button>
             <button
               className={cx(
@@ -634,7 +656,7 @@ export default function Page() {
                 brand.accentBg
               )}
             >
-              Zur Warteliste
+              {t("b2b.ctaWaitlist")}
             </button>
           </div>
         </Section>
